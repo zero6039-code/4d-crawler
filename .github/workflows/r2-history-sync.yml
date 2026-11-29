@@ -1,17 +1,27 @@
 name: Sync history shards to R2
 
 on:
+  workflow_run:
+    workflows: ["Daily 4D Crawler"]
+    types: [completed]
   schedule:
-    - cron: '0 14 * * *'   # UTC 14:00 = 大马 22:00
+    - cron: '0 14 * * *'   # 兜底：UTC 14:00 = 大马 22:00
   workflow_dispatch:
+
+concurrency:
+  group: r2-sync
+  cancel-in-progress: true
 
 jobs:
   sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main     # workflow_run 下显式取最新 main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
