@@ -5,7 +5,7 @@
   if (!sw || !btn || !menu) return;
 
   const packs = {};
-  const CACHE_KEY = "my4d-i18n-cache-v6";
+  const CACHE_KEY = "my4d-i18n-cache-v7";
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") || {};
     Object.keys(cached).forEach(function (l) { packs[l] = cached[l]; });
@@ -53,7 +53,7 @@
 
   async function apply(lang) {
     if (!packs[lang]) {
-      const res = await fetch("i18n/" + lang + ".json?v=5");
+      const res = await fetch("i18n/" + lang + ".json?v=6");
       if (!res.ok) throw new Error("i18n " + lang);
       packs[lang] = await res.json();
       saveCache();
