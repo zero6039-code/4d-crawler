@@ -6,6 +6,21 @@ const json = (body, status, extra) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8',
     'X-Content-Type-Options': 'nosniff', ...extra } });
 
+async function loadShard(env, prefix) {
+  let hit = shardCache.get(prefix);
+  if (hit && Date.now() - hit.at <= TTL_MS) return hit.data;
+  try {
+    const obj = await env.HISTORY.get(prefix + '.json');
+    if (!obj) throw new Error('shard missing: ' + prefix);
+    hit = { at: Date.now(), data: await obj.json() };
+    shardCache.set(prefix, hit);
+    return hit.data;
+  } catch (e) {
+    if (hit) { console.warn('serve stale shard', prefix, e); return hit.data; }
+    throw e;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
@@ -25,13 +40,8 @@ export default {
 
     try {
       const prefix = num.slice(0, 2);
-      let hit = shardCache.get(prefix);
-      if (!hit || Date.now() - hit.at > TTL_MS) {
-        const obj = await env.HISTORY.get(prefix + '.json');
-        hit = { at: Date.now(), data: obj ? await obj.json() : {} };
-        shardCache.set(prefix, hit);
-      }
-      return json(hit.data[num] || [], 200, { ...cors, 'Cache-Control': 'public, max-age=300' });
+      const data = await loadShard(env, prefix);
+      return json(data[num] || [], 200, { ...cors, 'Cache-Control': 'public, max-age=300' });
     } catch (e) {
       console.error('history lookup failed', e);
       return json({ error: 'upstream error' }, 502, { ...cors, 'Cache-Control': 'no-store' });   // 带 CORS 头，前端能读到错误
