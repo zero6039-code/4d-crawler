@@ -156,7 +156,13 @@ def main():
     except Exception as e:
         print(f"⚠️ 生成聚合文件失败: {e}")
     if json_success or _pj.LAST_SAVED_COUNT:
-        update_sitemap()
+        try:
+            import seo_pages
+            if not seo_pages.build_all():
+                update_sitemap()
+        except Exception as e:  # SEO 页面失败绝不能影响抓取结果
+            print(f"⚠️ 生成 SEO 页面失败: {e!r}")
+            update_sitemap()
     if CONFLICTS:
         rows = "\n".join(
             f"| {c['company']} | {c['date']} | {c['field']} | {c['stored']} | {c['incoming']} |"
