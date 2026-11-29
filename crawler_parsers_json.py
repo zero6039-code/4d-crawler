@@ -4,6 +4,7 @@ import time
 from datetime import datetime, timezone, timedelta
 from crawler_http import URL_DATO4D, fetch_html, dmy_to_ymd
 from crawler_storage import save_json
+from check_freshness import expected_draw_companies
 
 # 最近一次批量抓取实际保存的公司数（供 sitemap 判定）
 LAST_SAVED_COUNT = 0
@@ -266,12 +267,19 @@ def extract_magnum_life_from_json(m_item, company):
     }
 
 
+_BIG3 = {"M": "magnum", "D": "damacai", "T": "toto"}
+
 def is_fresh(data, keys=("M", "D", "T")):
-    """三大公司开奖日期是否等于马来西亚当天"""
+    """今天按规律应开奖的大三家，开奖日期是否都等于马来西亚当天"""
     if not isinstance(data, dict):
         return False
-    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-    for k in keys:
+    now = datetime.now(timezone(timedelta(hours=8)))
+    today = now.strftime("%Y-%m-%d")
+    expected = expected_draw_companies(now.date(), base="docs/data/archive")
+    need = [k for k in keys if _BIG3.get(k) in expected]
+    if not need:
+        return True            # 今天大三家按规律不开奖，没有可等待的东西
+    for k in need:
         item = data.get(k)
         if not isinstance(item, dict):
             return False

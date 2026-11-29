@@ -1,6 +1,7 @@
 import os
 import re
 import time
+import random
 import json
 from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup
@@ -11,6 +12,19 @@ import crawler_parsers_json as _pj
 from crawler_backup_sources import *
 from crawler_storage import *
 from crawler_utils import to_ymd
+
+
+def _needs_evening_backup(today_ymd):
+    """Perdana / Lucky Hari 晚间场只有备用源提供：今天的数据还没落盘就必须走备用源"""
+    for c in ("perdana4d", "lucky_hari"):
+        try:
+            with open(os.path.join("docs", "data", f"{c}.json"), encoding="utf-8") as f:
+                if to_ymd(json.load(f).get("draw_date")) != today_ymd:
+                    return True
+        except (OSError, ValueError, AttributeError):
+            return True
+    return False
+
 
 # ---------- 主流程 ----------
 def main():
@@ -31,24 +45,15 @@ def main():
     else:
         print("手动触发模式，跳过时段检查。")
 
-    if not is_manual:
-        max_attempts = 6
-        attempt = 0
-        json_success = False
-        while attempt < max_attempts and not json_success:
-            print(f"第 {attempt+1} 次尝试抓取 JSON 数据...")
-            json_success = fetch_all_companies_from_dato4d(require_fresh=True)
-            if json_success:
-                print("JSON 抓取成功，且三大公司均为当天开奖数据！")
-                break
-            else:
-                print("当天开奖数据未就绪或抓取失败，3分钟后重试...")
-                time.sleep(180)
-                attempt += 1
-        else:
-            print("时段内多次尝试均未拿到当天开奖数据。")
-    else:
+    POLL_MINUTES = 10 if is_manual else 20   # 必须小于 crawl.yml 的 timeout-minutes: 30
+    deadline = time.monotonic() + POLL_MINUTES * 60
+    json_success = False
+    while True:
         json_success = fetch_all_companies_from_dato4d(require_fresh=True)
+        if json_success or time.monotonic() >= deadline:
+            break
+        print("当天开奖数据未就绪，60 秒后重试...")
+        time.sleep(60 + random.uniform(0, 10))
 
     # Singapore Toto: 主源无总奖池/Group 7，始终用 sg.4dpredict.app 补全（日期不回退）
     try:
@@ -66,7 +71,8 @@ def main():
         print(f"⚠️ Singapore Toto 补全失败: {e!r}")
 
     # ========== 主源失败/不新鲜时才用备用源；手动模式保持原行为 ==========
-    if not json_success or is_manual:
+    today_ymd = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    if not json_success or is_manual or _needs_evening_backup(today_ymd):
         print("🔄 正在从备用源获取 Perdana 和 Lucky HariHari 的晚间场数据...")
         try:
             backup_data = fetch_backup_sources()
