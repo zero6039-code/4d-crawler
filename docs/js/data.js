@@ -54,6 +54,7 @@ window.forceRefresh = () => {
     if (selectedDate) {
         isFallbackMode = false;
         document.getElementById('fallback-banner').style.display = 'none';
+        monthCache.clear();
         fetchAndRenderData(selectedDate, true);
     }
 };
@@ -85,13 +86,23 @@ function hasAnyData(d) {
     return false;
 }
 
+const monthCache = new Map();   // 'YYYY-MM' -> 整月数据
+
 async function loadAggregated(dateStr, isLatest, signal) {
-    const url = isLatest ? 'data/latest.json' : `data/archive/${dateStr.slice(0, 7)}.json`;
     try {
-        const res = await fetch(url, { cache: 'no-cache', signal });
-        if (!res.ok) return null;
-        const payload = await res.json();
-        return isLatest ? payload : (payload[dateStr] || null);
+        if (isLatest) {
+            const res = await fetch('data/latest.json', { cache: 'no-cache', signal });
+            return res.ok ? await res.json() : null;
+        }
+        const ym = dateStr.slice(0, 7);
+        let month = monthCache.get(ym);
+        if (!month) {
+            const res = await fetch(`data/archive/${ym}.json`, { cache: 'no-cache', signal });
+            if (!res.ok) return null;
+            month = await res.json();
+            monthCache.set(ym, month);
+        }
+        return month[dateStr] || null;
     } catch { return null; }
 }
 
@@ -197,6 +208,7 @@ async function fetchAndRenderData(dateStr, isRefresh = false) {
             if (lastRev === null) { lastRev = m.rev; return; }  // 首轮只初始化
             if (m.rev === lastRev) return;
             lastRev = m.rev;
+            monthCache.clear();
             await refetchDatesAndRender();
         } catch (e) { /* 静默失败，下一轮再试 */ }
     }, POLL_MS);

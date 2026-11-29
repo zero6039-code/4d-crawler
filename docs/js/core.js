@@ -168,5 +168,9 @@ const ymdToDmy = ymd => { if(!ymd) return ''; let p = ymd.split('-'); return p.l
 const parseDMY = str => { let p = str.split('-'); let d,m,y; if(p[0].length===4){[y,m,d]=p.map(Number);}else{[d,m,y]=p.map(Number);} return {year:y,month:m,day:d}; };
 const toSortKey = str => { let {year,month,day} = parseDMY(str); return year*10000+month*100+day; };
 const sortDatesDesc = dates => dates.sort((a,b)=>toSortKey(b)-toSortKey(a));
-const formatDisplayDate = str => { if(!str) return '加载中...'; let dmy = ymdToDmy(str); let p = dmy.split('-'); let d = new Date(p[2],p[1]-1,p[0]); return `${dmy} ${d.toLocaleDateString('en-US',{weekday:'short'})}`; };
+const _wkFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
+const formatDisplayDate = str => {
+    if (!str) return '加载中...';
+    return `${ymdToDmy(str)} ${_wkFmt.format(new Date(str + 'T00:00:00Z'))}`;
+};
 
