@@ -90,6 +90,8 @@ body.dark-mode .number-item { background: rgba(15, 23, 42, 0.8); border-color: r
 .custom-table td { padding: 6px 4px; text-align: center; border: 1px solid rgba(0,0,0,0.05); background: rgba(255,255,255,0.3); font-size: 1rem; }
 body.dark-mode .custom-table th { background: rgba(15, 23, 42, 0.6); color: #e2e8f0; border-color: rgba(255,255,255,0.1); }
 body.dark-mode .custom-table td { background: rgba(15, 23, 42, 0.3); border-color: rgba(255,255,255,0.1); color: #e2e8f0; }
+.footer-divider{border:0;border-top:1px solid rgba(0,0,0,0.12);margin:20px 0 14px}
+body.dark-mode .footer-divider{border-top-color:rgba(255,255,255,0.14)}
 footer { text-align: center; margin-top: 30px; color: #7c8b9c; font-size: 0.8rem; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 16px; }
 body.dark-mode footer { color: #a0aec0; border-top-color: rgba(255,255,255,0.05); }
 .status-indicator { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }

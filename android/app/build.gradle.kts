@@ -18,8 +18,8 @@ android {
         applicationId = "com.my4d.viewer"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.2.3"
+        versionCode = 7
+        versionName = "1.2.4"
     }
 
     signingConfigs {
@@ -56,6 +56,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation("androidx.core:core:1.13.1")
 }
 
 afterEvaluate {

@@ -165,7 +165,7 @@ async function fetchAndRenderData(dateStr, isRefresh = false) {
 
     renderCompanies(dataMap);
     const now = new Date();
-    updateStatus('success', window.i18n ? window.i18n('t060') : 'Loading complete · v1.2.3', `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, 't060');
+    updateStatus('success', window.i18n ? window.i18n('t060') : 'Loading complete · v1.2.4', `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, 't060');
 }
 
 

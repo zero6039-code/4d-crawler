@@ -18,6 +18,7 @@ import android.view.ViewGroup
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -31,6 +32,13 @@ class MainActivity : Activity() {
 
     companion object {
         private const val START_URL = "https://my4d.vercel.app"
+        private const val OFFLINE_HTML = """
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;background:#0f172a;color:#e2e8f0;text-align:center;padding:30vh 24px 0}
+button{margin-top:20px;padding:12px 28px;border:0;border-radius:8px;background:#f59e0b;font-size:16px}</style></head>
+<body><h3>暂时无法连接</h3><p>请检查网络后重试</p>
+<button onclick="location.href='https://my4d.vercel.app'">重试</button></body></html>
+        """
         private const val ALLOWED_HOST = "my4d.vercel.app"
         private const val VERSION_URL = "https://my4d.vercel.app/version.json"
         private const val MAX_VERSION_JSON = 4096
@@ -80,6 +88,11 @@ class MainActivity : Activity() {
                 view.destroy()
                 this@MainActivity.recreate()
                 return true
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (!request.isForMainFrame) return
+                view.loadDataWithBaseURL(null, OFFLINE_HTML, "text/html", "utf-8", null)
             }
         }
 
@@ -193,36 +206,37 @@ class MainActivity : Activity() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != downloadId) return
             val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-            val uri = dm.getUriForDownloadedFile(downloadId) ?: return
-            val ok = try {
-                sha256Of(uri) == expectedSha256
-            } catch (_: Exception) {
-                false
-            }
-            if (!ok) {
-                dm.remove(downloadId)
+            val src = dm.getUriForDownloadedFile(downloadId) ?: return
+            val priv = java.io.File(cacheDir, "updates").apply { mkdirs() }.resolve("my4d-update.apk")
+            val hex = try {
+                val md = MessageDigest.getInstance("SHA-256")
+                contentResolver.openInputStream(src)!!.use { input ->
+                    priv.outputStream().use { out ->
+                        val buf = ByteArray(8192)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            md.update(buf, 0, n)
+                            out.write(buf, 0, n)
+                        }
+                    }
+                }
+                md.digest().joinToString("") { "%02x".format(it) }
+            } catch (_: Exception) { null }
+            dm.remove(downloadId)
+            if (hex == null || hex != expectedSha256 || !signedByUs(priv)) {
+                priv.delete()
                 expectedSha256 = null
                 if (!isFinishing && !isDestroyed) {
                     AlertDialog.Builder(this@MainActivity)
-                        .setMessage("更新包校验失败，已丢弃。")
+                        .setMessage("更新包校验失败（哈希或签名不符），已丢弃。")
                         .setPositiveButton("确定", null)
                         .show()
                 }
                 return
             }
-            val apk = java.io.File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.path ?: "", "my4d-update.apk")
-            if (!signedByUs(apk)) {
-                dm.remove(downloadId)
-                expectedSha256 = null
-                if (!isFinishing && !isDestroyed) {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setMessage("更新包签名与当前应用不一致，已丢弃。")
-                        .setPositiveButton("确定", null)
-                        .show()
-                }
-                return
-            }
-            pendingInstallUri = uri
+            pendingInstallUri = androidx.core.content.FileProvider.getUriForFile(
+                this@MainActivity, "$packageName.fileprovider", priv)
             tryInstall()
         }
     }
