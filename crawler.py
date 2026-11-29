@@ -11,7 +11,7 @@ from crawler_parsers_json import *
 import crawler_parsers_json as _pj
 from crawler_backup_sources import *
 from crawler_storage import *
-from crawler_utils import to_ymd
+from crawler_utils import to_ymd, CONFLICTS
 
 
 def _needs_evening_backup(today_ymd):
@@ -157,6 +157,14 @@ def main():
         print(f"⚠️ 生成聚合文件失败: {e}")
     if json_success or _pj.LAST_SAVED_COUNT:
         update_sitemap()
+    if CONFLICTS:
+        rows = "\n".join(
+            f"| {c['company']} | {c['date']} | {c['field']} | {c['stored']} | {c['incoming']} |"
+            for c in CONFLICTS)
+        with open(os.getenv("GITHUB_STEP_SUMMARY", os.devnull), "a", encoding="utf-8") as f:
+            f.write("### 🚨 头奖冲突（未写入）\n| 公司 | 日期 | 字段 | 库内 | 新值 |\n|---|---|---|---|---|\n" + rows + "\n")
+        open("conflicts.flag", "w").close()
+    
     print("🔚 爬虫执行完毕")
 
 if __name__ == "__main__":

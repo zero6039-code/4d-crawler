@@ -6,6 +6,11 @@ on:
     - cron: '15 11 * * *'     # 19:15 MYT
     - cron: '45 12 * * *'     # 20:45 MYT
   workflow_dispatch:
+    inputs:
+      allow_overwrite:
+        description: '确认来源无误后，允许覆盖冲突的头奖'
+        type: boolean
+        default: false
 
 concurrency:
   group: 4d-crawler-${{ github.ref }}
@@ -18,6 +23,7 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       IS_MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+      ALLOW_OVERWRITE: ${{ inputs.allow_overwrite && '1' || '' }}
     permissions:
       contents: write
     steps:
@@ -50,3 +56,6 @@ jobs:
           git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update 4D results $(TZ='Asia/Kuala_Lumpur' date +'%Y-%m-%d %H:%M')"
           git pull --rebase origin main
           git push
+      - name: Fail on data conflicts
+        if: always()
+        run: test ! -f conflicts.flag

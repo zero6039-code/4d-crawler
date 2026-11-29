@@ -40,6 +40,8 @@ META_KEYS = {"draw_date", "draw_no", "global_draw_no", "type", "draw_time"}
 PRIZE_LIST_LIMIT = 20            # 4D 实际最多 13 个
 MAX_PAYLOAD_BYTES = 64 * 1024    # 单家公司单期数据上限
 
+CONFLICTS = []   # 本次运行的头奖冲突（只追加，不重绑）
+
 def clean_prizes(value, pat=None, limit=PRIZE_LIST_LIMIT):
     if not isinstance(value, list):
         return []
@@ -81,6 +83,23 @@ def is_valid_4d(d, company="default"):
     if not all(isinstance(d.get(k), str) and pat.match(d[k]) for k in ("1st", "2nd", "3rd")):
         return False
     return isinstance(d.get("special"), list) and isinstance(d.get("consolation"), list)
+
+LOTTO_SPEC = {"singapore_toto": (1, 49, 7)}   # (最小值, 最大值, 号码个数)
+
+def is_valid_lotto(d, company):
+    nums = d.get("winning_numbers")
+    if nums is None:               # 该玩法没有 winning_numbers 字段，不适用
+        return True
+    if not isinstance(nums, list) or not nums:
+        return False
+    try:
+        vals = [int(str(x).strip()) for x in nums]
+    except (TypeError, ValueError):
+        return False
+    lo, hi, count = LOTTO_SPEC.get(company, (1, 99, None))
+    if count is not None and len(vals) != count:
+        return False
+    return all(lo <= v <= hi for v in vals) and len(set(vals)) == len(vals)
 
 def resolve_date(d, now=None):
     ymd = to_ymd(d.get("draw_date"))
@@ -144,6 +163,10 @@ def save_json(company, data, base="docs/data", allow_inferred_date=False):
             if key in data:
                 data = {**data, key: clean_prizes(data.get(key), limit=None)}  # 不套 4D 正则
 
+    if not is_valid_lotto(data, company):
+        print(f"❌ {company} winning_numbers 校验失败，拒绝写入")
+        return False
+    
     if len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_PAYLOAD_BYTES:
         print(f"❌ {company} 数据体积超限，拒绝写入")
         return False
@@ -175,8 +198,8 @@ def save_json(company, data, base="docs/data", allow_inferred_date=False):
             if (isinstance(old, str) and isinstance(new, str)
                     and old.strip() not in PLACEHOLDER_PRIZES
                     and new.strip() not in PLACEHOLDER_PRIZES and old != new):
-                print(f"🚨 {company} {ymd} 头奖冲突 {k}: 库内 {old} ≠ 新值 {new}，"
-                      f"拒绝覆盖（确认来源无误后设置 ALLOW_OVERWRITE=1）")
+                CONFLICTS.append({"company": company, "date": ymd, "field": k, "stored": old, "incoming": new})
+                print(f"🚨 {company} {ymd} 头奖冲突 {k}: 库内 {old} ≠ 新值 {new}，拒绝覆盖")
                 return False
 
     root = os.path.join(base, f"{company}.json")
