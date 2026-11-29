@@ -27,6 +27,9 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : Activity() {
 
@@ -282,11 +285,76 @@ button{margin-top:20px;padding:12px 28px;border:0;border-radius:8px;background:#
 
     override fun onResume() {
         super.onResume()
+        tryRestoreInstall()
         if (pendingInstallUri != null) tryInstall()
     }
 
     override fun onBackPressed() {
         if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+    }
+
+    private fun tryRestoreInstall() {
+        val dm = getSystemService(DownloadManager::class.java) ?: return
+        val cursor = dm.query(DownloadManager.Query().setFilterByStatus(DownloadManager.STATUS_SUCCESSFUL)) ?: return
+        val idCol = cursor.getColumnIndex(DownloadManager.COLUMN_ID)
+        if (idCol < 0) {
+            cursor.close()
+            return
+        }
+        val curCode = try {
+            packageManager.getPackageInfo(packageName, 0).longVersionCode
+        } catch (_: Exception) {
+            -1L
+        }
+        cursor.use { c ->
+            while (c.moveToNext()) {
+                val id = c.getLong(idCol)
+                val uri = dm.getUriForDownloadedFile(id) ?: continue
+                val input = contentResolver.openInputStream(uri) ?: continue
+                val dir = File(cacheDir, "updates")
+                if (!dir.exists()) dir.mkdirs()
+                val priv = File(dir, "my4d-update.apk")
+                try {
+                    input.use { i -> FileOutputStream(priv).use { o -> i.copyTo(o) } }
+                } catch (_: Exception) {
+                    continue
+                }
+                val info = packageManager.getPackageArchiveInfo(priv.absolutePath, 0)
+                val newCode = info?.longVersionCode ?: -1L
+                if (newCode <= curCode) {
+                    dm.remove(id)
+                    continue
+                }
+                if (!signedByUs(priv)) {
+                    dm.remove(id)
+                    continue
+                }
+                val installUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", priv)
+                launchInstall(installUri)
+                dm.remove(id)
+                return
+            }
+        }
+    }
+
+    private fun launchInstall(uri: Uri) {
+        val type = "application/vnd.android.package-archive"
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, type)
+                addFlags(flags)
+            })
+            return
+        } catch (_: Exception) {
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                setDataAndType(uri, type)
+                addFlags(flags)
+            })
+        } catch (_: Exception) {
+        }
     }
 
     override fun onDestroy() {
