@@ -1,7 +1,7 @@
 // ==================== 智能渲染公司卡片 ====================
 function renderCompanies(dataMap) {
     window.__lastDataMap = dataMap;
-    const T = function (key, fallback) { return (window.i18n && window.i18n(key)) || fallback; };
+    const T = function (key, fallback) { return esc((window.i18n && window.i18n(key)) || fallback); };
     const grid = document.getElementById('companies-grid'); let html = '';
 
     COMPANY_LIST.forEach(key => {
