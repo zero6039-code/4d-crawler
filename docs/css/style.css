@@ -308,3 +308,22 @@ body.dark-mode .bmc-link{color:#1a202c}
 
 /* privacy link */
 footer .privacy-link { color: inherit; text-decoration: underline; margin-left: 4px; }
+/* F2: mobile DAMACAI 1+3D result spacing/contrast */
+@media (max-width: 800px) {
+    body .company-section[data-company="damacai_1p3d"] .company-content .number-list {
+        gap: 6px !important;
+    }
+    body .company-section[data-company="damacai_1p3d"] .company-content .number-list .number-item {
+        font-size: clamp(15px, 4.3vw, 18px) !important;
+        padding: 5px 3px !important;
+        border-radius: 8px !important;
+        border-color: rgba(11, 42, 65, 0.18) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        color: #0b2a41 !important;
+    }
+    body.dark-mode .company-section[data-company="damacai_1p3d"] .company-content .number-list .number-item {
+        border-color: rgba(226, 232, 240, 0.28) !important;
+        background: rgba(15, 23, 42, 0.9) !important;
+        color: #e2e8f0 !important;
+    }
+}
