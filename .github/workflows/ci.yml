@@ -28,7 +28,7 @@ jobs:
       - name: Python syntax
         run: python3 -m compileall -q crawler.py crawler_*.py build_history_index.py check_local_gaps.py
       - name: Pytest
-        run: python3 -m pytest -q || [ $? -eq 5 ]  # 5 = 无测试收集，不算失败
+        run: python3 -m pytest -q
       - name: Dependency audit
         run: pip-audit -r requirements.txt
       - name: JS syntax
