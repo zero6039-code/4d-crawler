@@ -51,7 +51,7 @@ function renderCalendar() {
 
 window.changeCalendarMonth = (delta, e) => {
     if(e) e.stopPropagation();
-    currentCalendarDate.setMonth(currentCalendarDate.getMonth()+delta);
+    currentCalendarDate = new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + delta, 1);
     renderCalendar();
 };
 
