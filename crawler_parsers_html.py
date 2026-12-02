@@ -71,10 +71,24 @@ def extract_magnum(box, global_date, global_draw_no):
 def extract_toto(box, global_date, global_draw_no):
     return base_extract(box, global_date, global_draw_no)
 
+def _own_date_no(box, fallback_date, fallback_no):
+    """优先使用本 outerbox 自己的 Date / Draw No，避免继承页面首个 box。"""
+    row = box.find("td", class_="resultdrawdate")
+    if row:
+        m = re.search(r"(\d{2}-\d{2}-\d{4})", row.get_text(strip=True))
+        if m:
+            fallback_date = m.group(1)
+        nxt = row.find_next("td", class_="resultdrawdate")
+        if nxt:
+            fallback_no = re.sub(r"Draw No:?", "", nxt.get_text(strip=True)).strip()
+    return fallback_date, fallback_no
+
+
 def extract_singapore(box, global_date, global_draw_no):
+    own_date, own_no = _own_date_no(box, global_date, global_draw_no)
     data = {
-        "draw_date": global_date,
-        "draw_no": global_draw_no,
+        "draw_date": own_date,
+        "draw_no": own_no,
         "1st": "",
         "2nd": "",
         "3rd": "",
