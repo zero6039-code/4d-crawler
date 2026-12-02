@@ -172,6 +172,15 @@
         "8849"
       ],
       "type": null
+    },
+    "magnum_jackpot_gold": {
+      "draw_date": "02-12-2026",
+      "draw_no": "",
+      "groups": [],
+      "jackpots": [
+        "",
+        ""
+      ]
     }
   }
 }
