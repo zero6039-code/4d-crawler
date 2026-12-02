@@ -13,7 +13,7 @@ on:
         default: false
 
 concurrency:
-  group: 4d-crawler-${{ github.ref }}
+  group: 4d-crawler-write
   cancel-in-progress: false
 
 jobs:
@@ -31,6 +31,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sync latest main
+        run: git fetch origin main && git reset --hard FETCH_HEAD
 
       - name: Show start time
         run: echo "运行时间 $(TZ='Asia/Kuala_Lumpur' date)"
