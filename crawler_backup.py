@@ -122,7 +122,7 @@ def fetch_lucky_hari(session, now=None):
         except Exception as e:
             print(f"⚠️ Lucky HariHari 官方源 {ds} 抓取失败: {e}")
             j = {}
-        if j.get("prize1"):
+        if j.get("prize1") and str(j.get("drawDate", "")).endswith("T19:30:00"):
             special = [j.get(k) for k in ("prizeA", "prizeB", "prizeC", "prizeE",
                                           "prizeF", "prizeH", "prizeL", "prizeN",
                                           "prizeO", "prizeP")]
@@ -155,7 +155,11 @@ def fetch_lucky_hari(session, now=None):
         )
         for name, url_fb, date_re, no_re, r1, r2, r3, sp_re, co_re in sources:
             try:
-                data = _paged_data(_page(url_fb), ds, date_re, no_re, r1, r2, r3, sp_re, co_re)
+                page_text = _page(url_fb)
+                if name == "mkt88":
+                    m = re.search(r"Lucky HariHari 天天好运 \(7:30PM\).*?(?=Lucky HariHari 6D|\(3:30PM\))", page_text, re.S)
+                    page_text = m.group(0) if m else ""
+                data = _paged_data(page_text, ds, date_re, no_re, r1, r2, r3, sp_re, co_re)
             except Exception as e:
                 print(f"⚠️ Lucky HariHari {name} 抓取失败: {e}")
                 continue
