@@ -158,6 +158,14 @@ def save_json(company, data, base="docs/data", allow_inferred_date=False):
             for key in ("special", "consolation"):
                 if len(data.get(key) or []) < 10:
                     print(f"⚠️ {company} {key} 少于 10 个号码，可能来源字段映射不全")
+        if company == "damacai_1p3d":
+            for k in ("1st", "2nd", "3rd"):
+                v = data.get(k)
+                if isinstance(v, str):
+                    data = {**data, k: v.replace(" ", "")}
+            data = {**data,
+                    "special": [x.replace(" ", "") if isinstance(x, str) else x for x in data.get("special", [])],
+                    "consolation": [x.replace(" ", "") if isinstance(x, str) else x for x in data.get("consolation", [])]}
     else:
         for key in ("special", "consolation"):
             if key in data:
