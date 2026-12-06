@@ -1562,8 +1562,7 @@
         "6070",
         "7336",
         "9236"
-      ],
-      "type": null
+      ]
     },
     "sportstoto_5d": {
       "draw_date": "06-12-2026",
@@ -1575,6 +1574,15 @@
       "4th": "",
       "5th": "",
       "6th": ""
+    },
+    "magnum_jackpot_gold": {
+      "draw_date": "06-12-2026",
+      "draw_no": "",
+      "groups": [],
+      "jackpots": [
+        "",
+        ""
+      ]
     }
   }
 }
