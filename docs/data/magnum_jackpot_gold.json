@@ -1,58 +1,9 @@
 {
-  "draw_date": "09-12-2026",
-  "draw_no": "460/26",
-  "groups": [
-    {
-      "group": "1",
-      "numbers": [
-        "0"
-      ]
-    },
-    {
-      "group": "2",
-      "numbers": [
-        "0"
-      ]
-    },
-    {
-      "group": "3",
-      "numbers": [
-        "9"
-      ]
-    },
-    {
-      "group": "4",
-      "numbers": [
-        "0"
-      ]
-    },
-    {
-      "group": "5",
-      "numbers": [
-        "1"
-      ]
-    },
-    {
-      "group": "6",
-      "numbers": [
-        "5"
-      ]
-    },
-    {
-      "group": "7",
-      "numbers": [
-        "0"
-      ]
-    },
-    {
-      "group": "8",
-      "numbers": [
-        "4"
-      ]
-    }
-  ],
+  "draw_date": "12-12-2026",
+  "draw_no": "",
+  "groups": [],
   "jackpots": [
-    "RM 15,407,718.20",
-    "RM 213,691.00"
+    "",
+    ""
   ]
 }
