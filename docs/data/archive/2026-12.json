@@ -7199,8 +7199,7 @@
         "6992",
         "5306",
         "0666"
-      ],
-      "type": null
+      ]
     },
     "sarawak_cashsweep": {
       "draw_date": "23-12-2026",
@@ -7819,8 +7818,7 @@
         "8301",
         "5489",
         "0269"
-      ],
-      "type": null
+      ]
     },
     "sportstoto_5d": {
       "draw_date": "26-12-2026",
@@ -7832,6 +7830,15 @@
       "4th": "",
       "5th": "",
       "6th": ""
+    },
+    "magnum_jackpot_gold": {
+      "draw_date": "26-12-2026",
+      "draw_no": "",
+      "groups": [],
+      "jackpots": [
+        "",
+        ""
+      ]
     }
   }
 }
