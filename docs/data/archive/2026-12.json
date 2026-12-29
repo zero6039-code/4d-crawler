@@ -9127,5 +9127,16 @@
         "5349"
       ]
     }
+  },
+  "2026-12-29": {
+    "magnum_jackpot_gold": {
+      "draw_date": "29-12-2026",
+      "draw_no": "",
+      "groups": [],
+      "jackpots": [
+        "",
+        ""
+      ]
+    }
   }
 }
