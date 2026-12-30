@@ -1,7 +1,56 @@
 {
   "draw_date": "30-12-2026",
-  "draw_no": "",
-  "groups": [],
+  "draw_no": "470/26",
+  "groups": [
+    {
+      "group": "1",
+      "numbers": [
+        "7"
+      ]
+    },
+    {
+      "group": "2",
+      "numbers": [
+        "2"
+      ]
+    },
+    {
+      "group": "3",
+      "numbers": [
+        "2"
+      ]
+    },
+    {
+      "group": "4",
+      "numbers": [
+        "2"
+      ]
+    },
+    {
+      "group": "5",
+      "numbers": [
+        "8"
+      ]
+    },
+    {
+      "group": "6",
+      "numbers": [
+        "5"
+      ]
+    },
+    {
+      "group": "7",
+      "numbers": [
+        "1"
+      ]
+    },
+    {
+      "group": "8",
+      "numbers": [
+        "5"
+      ]
+    }
+  ],
   "jackpots": [
     "",
     ""
